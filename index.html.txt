@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Práctica de IA para Formación y Desarrollo (L&D)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Open+Sans:wght@400;700&family=Raleway:ital@1&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1E3D58; /* Azul petróleo */
+            --accent-color: #FF6F61; /* Coral suave */
+            --highlight-color: #F4C542; /* Amarillo mostaza */
+            --bg-light-color: #F5F5F5; /* Gris claro */
+            --text-dark: #1E3D58;
+            --text-light: #5A6D80; /* Un gris-azul para el cuerpo de texto */
+        }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: var(--bg-light-color);
+            color: var(--text-dark);
+        }
+        h1, h2, h3 {
+            font-family: 'Poppins', sans-serif;
+        }
+        .main-content {
+            transition: opacity 0.5s ease-in-out;
+        }
+        .nav-link {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        .nav-link.active {
+            background-color: rgba(255, 111, 97, 0.1);
+            border-left-color: var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+        .nav-link:hover {
+            background-color: rgba(255, 111, 97, 0.05);
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        .tab-button.active {
+            border-bottom-color: var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .prompt-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--highlight-color);
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background-color: #fff;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #e5e7eb;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border-left-color: #ffffff;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .chat-container {
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column-reverse;
+            padding: 1rem;
+            background-color: #f8fafc;
+            border-radius: 1rem;
+        }
+        .message {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 1.25rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            line-height: 1.25;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: var(--accent-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+        .ai-message {
+            background-color: #e2e8f0;
+            color: var(--text-dark);
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+        .italic-text {
+            font-family: 'Raleway', sans-serif;
+            font-style: italic;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body class="flex flex-col md:flex-row h-screen">
+
+    <aside class="w-full md:w-64 bg-white shadow-md p-4 md:p-6 flex-shrink-0 sticky top-0 h-full overflow-y-auto">
+        <div class="flex items-center mb-6">
+            <div class="bg-[var(--primary-color)] text-white rounded-lg p-2 mr-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
+            </div>
+            <h1 class="text-xl font-bold text-gray-800">IA para L&D</h1>
+        </div>
+        <nav id="navigation" class="space-y-2">
+            <a href="#introduccion" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Introducción</a>
+            <a href="#metodologia" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Metodología</a>
+            <a href="#aplicaciones" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Aplicaciones</a>
+            <a href="#herramientas" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Herramientas Esenciales</a>
+            <a href="#analitica" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Analítica y ROI</a>
+            <a href="#prompts" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Prompts Clave</a>
+            <a href="#desafios" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Desafíos Éticos</a>
+            <a href="#gemini" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Generador de Contenido</a>
+            <a href="#script-generator" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Generador de Guiones</a>
+            <a href="#role-playing" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Simulador de Role-Playing</a>
+            <a href="#futuro" class="nav-link block p-3 rounded-lg text-gray-600 font-medium">Proyecciones</a>
+        </nav>
+        <div class="mt-auto pt-6 text-center text-xs text-gray-500 hidden md:block">
+            <p>&copy; 2025 AI L&D Consulting.</p>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-6 md:p-10">
+        
+        <div id="introduccion" class="main-content">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">1. Introducción Estratégica</h2>
+            <p class="text-gray-600 mb-8">Para 2025, la IA no es una opción, es el motor que impulsa la competitividad del talento. Su adopción redefine las expectativas de personalización, eficiencia y escalabilidad en la formación.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold mb-4 text-center text-[var(--primary-color)]">Proyección de Adopción en L&D</h3>
+                    <div class="chart-container">
+                        <canvas id="trendsChart"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-4 text-center italic-text">La IA generativa y los ecosistemas de aprendizaje inteligentes están a la vanguardia, prometiendo eficiencias y experiencias sin precedentes.</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold mb-4 text-center text-[var(--primary-color)]">Beneficios Clave vs. Riesgos</h3>
+                    <div class="chart-container">
+                        <canvas id="benefitsRisksChart"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-4 text-center italic-text">Un análisis comparativo muestra que, si bien los beneficios superan a los riesgos, una implementación estratégica y ética es crucial.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="metodologia" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">2. Marco Metodológico</h2>
+            <p class="text-gray-600 mb-8">La IA actúa como un copiloto para el diseñador instruccional, automatizando tareas y extrayendo insights para potenciar modelos probados como ADDIE. A continuación, exploramos cómo la IA enriquece cada fase del proceso.</p>
+            
+            <div class="card p-6">
+                <h3 class="text-xl font-bold mb-4 text-[var(--primary-color)]">Potenciando el Diseño Instruccional con IA</h3>
+                <div class="flex flex-col md:flex-row justify-around text-center space-y-4 md:space-y-0">
+                    <div class="flex-1 p-4">
+                        <div class="bg-gray-200 text-[var(--primary-color)] rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-3 font-bold text-2xl">A</div>
+                        <h4 class="font-bold">Análisis</h4>
+                        <p class="text-sm text-gray-600 mt-1"><strong>Diagnóstico Rápido:</strong> Utiliza IA para analizar encuestas, datos de desempeño y feedback de empleados, identificando brechas de competencias a gran escala. Esto te permite segmentar la audiencia y diagnosticar necesidades de formación en minutos, no en semanas.</p>
+                    </div>
+                    <div class="text-gray-400 self-center text-2xl hidden md:block">&rarr;</div>
+                    <div class="flex-1 p-4">
+                        <div class="bg-gray-200 text-[var(--primary-color)] rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-3 font-bold text-2xl">D</div>
+                        <h4 class="font-bold">Diseño</h4>
+                        <p class="text-sm text-gray-600 mt-1"><strong>Diseño de Esqueletos:</strong> Con un simple prompt, genera un esqueleto completo de un curso con objetivos de aprendizaje, módulos y temas. La IA puede sugerir actividades interactivas, estudios de caso y evaluaciones relevantes, personalizando la estructura según el rol o la necesidad.</p>
+                    </div>
+                    <div class="text-gray-400 self-center text-2xl hidden md:block">&rarr;</div>
+                    <div class="flex-1 p-4">
+                        <div class="bg-gray-200 text-[var(--primary-color)] rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-3 font-bold text-2xl">D</div>
+                        <h4 class="font-bold">Desarrollo</h4>
+                        <p class="text-sm text-gray-600 mt-1"><strong>Generación de Contenido:</strong> Crea borradores de texto, scripts para video, preguntas para quizzes y hasta imágenes conceptuales. La IA acelera la creación de contenido un 70%, permitiendo a los expertos en la materia concentrarse en validar la calidad y relevancia del material.</p>
+                    </div>
+                     <div class="text-gray-400 self-center text-2xl hidden md:block">&rarr;</div>
+                    <div class="flex-1 p-4">
+                        <div class="bg-gray-200 text-[var(--primary-color)] rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-3 font-bold text-2xl">I</div>
+                        <h4 class="font-bold">Implementación</h4>
+                        <p class="text-sm text-gray-600 mt-1"><strong>Soporte en Tiempo Real:</strong> Implementa chatbots de IA para responder a preguntas frecuentes y ofrecer soporte en tiempo real. <strong>Rutas Adaptativas:</strong> Utiliza el aprendizaje automático para recomendar el siguiente módulo o recurso más relevante a cada estudiante, creando rutas personalizadas y dinámicas.</p>
+                    </div>
+                     <div class="text-gray-400 self-center text-2xl hidden md:block">&rarr;</div>
+                    <div class="flex-1 p-4">
+                        <div class="bg-gray-200 text-[var(--primary-color)] rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-3 font-bold text-2xl">E</div>
+                        <h4 class="font-bold">Evaluación</h4>
+                        <p class="text-sm text-gray-600 mt-1"><strong>Feedback Detallado:</strong> Permite que la IA evalúe respuestas de formato libre y ofrezca feedback instantáneo y personalizado a los estudiantes. <strong>Medición de ROI:</strong> Conecta datos de formación con métricas de negocio para predecir y demostrar el retorno de inversión del programa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="aplicaciones" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">3. Aplicaciones Prácticas y Casos de Éxito</h2>
+            <p class="text-gray-600 mb-8">Empresas líderes ya están obteniendo resultados medibles al aplicar IA en todo el ciclo de vida del empleado. Aquí algunos casos reales.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                 <div class="card text-center p-6">
+                    <p class="text-lg font-bold text-[var(--primary-color)]">IBM</p>
+                    <p class="text-5xl font-extrabold text-[var(--accent-color)] mt-2">-40%</p>
+                    <p class="font-bold text-gray-600 mt-2">Reducción del tiempo de formación.</p>
+                    <p class="text-sm text-gray-500 mt-3 italic-text">**Cómo:** Utiliza un asistente virtual, que, basado en la información de rendimiento del empleado y la descripción de su puesto de trabajo, brinda rutas de formación personalizadas en tiempo real. De esta forma, el empleado se centra en lo que es más relevante para su desarrollo.</p>
+                </div>
+                <div class="card text-center p-6">
+                    <p class="text-lg font-bold text-[var(--primary-color)]">Walmart</p>
+                    <p class="text-5xl font-extrabold text-[var(--accent-color)] mt-2">+70%</p>
+                    <p class="font-bold text-gray-600 mt-2">Satisfacción de los empleados.</p>
+                    <p class="text-sm text-gray-500 mt-3 italic-text">**Cómo:** Los empleados se capacitan en tiendas virtuales de realidad virtual, donde practican la gestión de escenarios de la vida real. La IA detecta sus errores, les da consejos personalizados, y los prepara de la mejor forma antes de una situación real.</p>
+                </div>
+                <div class="card text-center p-6">
+                    <p class="text-lg font-bold text-[var(--primary-color)]">Habilitación de Ventas</p>
+                    <p class="text-5xl font-extrabold text-[var(--accent-color)] mt-2">80%</p>
+                    <p class="font-bold text-gray-600 mt-2">de los vendedores que usan IA superan su cuota de ventas.</p>
+                    <p class="text-sm text-gray-500 mt-3 italic-text">**Cómo:** Simulaciones de role-playing con IA que simulan clientes y ofrecen feedback en tiempo real. Esto permite a los vendedores practicar en un entorno seguro y perfeccionar su discurso antes de interactuar con clientes reales.</p>
+                </div>
+                <div class="card text-center p-6">
+                    <p class="text-lg font-bold text-[var(--primary-color)]">Personalización Masiva</p>
+                    <p class="text-5xl font-extrabold text-[var(--accent-color)] mt-2">+40%</p>
+                    <p class="font-bold text-gray-600 mt-2">Mejora en la retención del conocimiento y la aplicación de habilidades.</p>
+                    <p class="text-sm text-gray-500 mt-3 italic-text">**Cómo:** La IA adapta el contenido a las necesidades y estilos de aprendizaje de cada individuo, mostrando diferentes versiones de un mismo módulo para maximizar la comprensión y la retención del material.</p>
+                </div>
+            </div>
+        </div>
+
+         <div id="herramientas" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">4. Herramientas y Plataformas Esenciales</h2>
+            <p class="text-gray-600 mb-8">La magia de la IA reside en las herramientas que la hacen accesible. Estas plataformas te permiten integrar capacidades avanzadas de IA en tu flujo de trabajo diario de L&D sin necesidad de programar.</p>
+            <div class="card p-6 space-y-6">
+                <div>
+                    <h3 class="font-bold text-xl text-[var(--primary-color)] mb-2">Generación de Contenido Multimedia</h3>
+                    <p class="text-sm text-gray-600">Herramientas que transforman ideas en texto, voz y gráficos en segundos.</p>
+                    <ul class="list-disc list-inside mt-2 text-sm text-gray-600 ml-4">
+                        <li>**Para Texto:** Modelos de lenguaje como Gemini o ChatGPT para escribir borradores de módulos, crear resúmenes o generar preguntas de examen.</li>
+                        <li>**Para Diseño Visual:** Plataformas como **Canva** con sus herramientas de IA para crear presentaciones, infografías y gráficos de forma rápida y profesional.</li>
+                        <li>**Para Audio:** Generadores de voz con IA que crean narraciones de alta calidad a partir de texto, ahorrando tiempo y presupuesto en producción de voz en off.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl text-[var(--primary-color)] mb-2">Simulaciones y Experiencias Inmersivas</h3>
+                    <p class="text-sm text-gray-600">Plataformas que permiten la creación de entornos de aprendizaje interactivos y realistas.</p>
+                    <ul class="list-disc list-inside mt-2 text-sm text-gray-600 ml-4">
+                        <li>**Simulaciones de Role-Playing:** Herramientas que utilizan procesamiento del lenguaje natural (NLP) para simular conversaciones con "clientes" o "empleados" de IA, proporcionando un entorno seguro para practicar.</li>
+                        <li>**Creación de VR/AR:** Plataformas simplificadas que permiten a los profesionales de L&D construir experiencias de realidad virtual sin un conocimiento profundo de código, perfectas para simular procedimientos o escenarios peligrosos.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl text-[var(--primary-color)] mb-2">Analítica y Recomendaciones</h3>
+                    <p class="text-sm text-gray-600">Herramientas que extraen insights valiosos de tus datos de formación para optimizar programas.</p>
+                    <ul class="list-disc list-inside mt-2 text-sm text-gray-600 ml-4">
+                        <li>**Sistemas de Recomendación:** Motores de recomendación que sugieren el siguiente curso o recurso basándose en el historial de aprendizaje y los roles de trabajo de los empleados.</li>
+                        <li>**Análisis de Datos:** Herramientas de IA para analizar grandes volúmenes de datos de las plataformas LMS (Learning Management System) y predecir la efectividad de los programas, la retención de empleados y el impacto en la productividad.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="analitica" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">5. Analítica y Medición de ROI</h2>
+            <p class="text-gray-600 mb-8">La IA transforma la analítica de L&D en un motor de predicción estratégica, permitiendo demostrar el impacto en el negocio con KPIs claros y visuales.</p>
+            
+            <div class="card p-6">
+                <h3 class="text-xl font-bold text-center text-[var(--primary-color)] mb-6">Dashboard de Impacto de L&D</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="p-4 rounded-lg">
+                        <h4 class="font-bold text-center mb-2">Progreso en Rutas de Aprendizaje</h4>
+                        <div class="chart-container h-64 md:h-80">
+                            <canvas id="learningPathsChart"></canvas>
+                        </div>
+                         <p class="text-xs text-gray-500 text-center mt-2 italic-text">Monitorea el progreso de los empleados a través de los programas de formación.</p>
+                    </div>
+                    <div class="p-4 rounded-lg">
+                        <h4 class="font-bold text-center mb-2">Efectividad del Onboarding</h4>
+                        <div class="chart-container h-64 md:h-80">
+                           <canvas id="onboardingEffectivenessChart"></canvas>
+                        </div>
+                        <p class="text-xs text-gray-500 text-center mt-2 italic-text">Evalúa el tiempo que los nuevos empleados tardan en ser productivos.</p>
+                    </div>
+                    <div class="p-4 rounded-lg">
+                        <h4 class="font-bold text-center mb-2">Análisis de Brecha de Habilidades</h4>
+                        <div class="chart-container h-64 md:h-80">
+                           <canvas id="skillGapChart"></canvas>
+                        </div>
+                        <p class="text-xs text-gray-500 text-center mt-2 italic-text">Identifica las habilidades que necesitan ser reforzadas en la organización.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="prompts" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">6. Prompts Clave para L&D</h2>
+            <p class="text-gray-600 mb-8">La habilidad de interactuar eficazmente con una IA (prompting) es la nueva competencia clave para los profesionales de L&D. Aquí tienes ejemplos prácticos para cada fase del ciclo de formación.</p>
+            <div class="card p-6">
+                <div class="space-y-4">
+                    <div class="prompt-card p-4 rounded-lg">
+                        <button class="copy-btn">Copiar</button>
+                        <p class="font-mono text-sm text-gray-800">
+                            <strong>[DISEÑO DE CURSOS]</strong> Actúa como un diseñador instruccional experto. Diseña un esquema detallado para un curso de 4 semanas para managers recién ascendidos. El objetivo es que desarrollen habilidades en feedback y gestión del desempeño, incluyendo una evaluación final...
+                        </p>
+                    </div>
+                    <div class="prompt-card p-4 rounded-lg">
+                        <button class="copy-btn">Copiar</button>
+                        <p class="font-mono text-sm text-gray-800">
+                            <strong>[CREACIÓN DE CONTENIDO]</strong> Eres un experto en storytelling. A partir del siguiente texto [pegar documento], crea el guion para un video animado de 90 segundos que explique el concepto clave de forma simple y atractiva. La audiencia son ingenieros de software junior...
+                        </p>
+                    </div>
+                     <div class="prompt-card p-4 rounded-lg">
+                         <button class="copy-btn">Copiar</button>
+                        <p class="font-mono text-sm text-gray-800">
+                            <strong>[COACHING DIGITAL]</strong> Simula ser un coach ejecutivo experto en comunicación asertiva. Un empleado quiere preparar una conversación difícil. Inicia el role-playing y guíame para estructurar mi mensaje usando el modelo 'Situación-Comportamiento-Impacto'. Ofrece feedback en cada paso...
+                        </p>
+                    </div>
+                    <div class="prompt-card p-4 rounded-lg">
+                         <button class="copy-btn">Copiar</button>
+                        <p class="font-mono text-sm text-gray-800">
+                            <strong>[EVALUACIÓN]</strong> Genera 10 preguntas de opción múltiple para un examen sobre los conceptos básicos de la 'gestión del cambio organizacional'. Incluye la respuesta correcta y una breve explicación para cada opción...
+                        </p>
+                    </div>
+                     <div class="prompt-card p-4 rounded-lg">
+                         <button class="copy-btn">Copiar</button>
+                        <p class="font-mono text-sm text-gray-800">
+                            <strong>[PERSONALIZACIÓN]</strong> Actúa como un tutor de habilidades de presentación. Evalúa mi discurso de 3 minutos sobre la estrategia de la compañía y ofréceme feedback específico y actionable en 3 áreas clave: estructura, claridad y lenguaje no verbal...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="desafios" class="main-content hidden">
+             <h2 class="text-3xl font-bold text-gray-800 mb-2">7. Desafíos y Consideraciones Éticas</h2>
+             <p class="text-gray-600 mb-8">Una implementación exitosa de la IA en L&D requiere una estrategia proactiva para mitigar riesgos y abordar las implicaciones éticas.</p>
+             <div class="card p-6">
+                <h3 class="text-xl font-bold mb-4 text-[var(--primary-color)]">Riesgos y Soluciones</h3>
+                <div class="flex flex-col space-y-4">
+                    <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
+                        <h4 class="font-bold text-red-800">Sesgos Algorítmicos</h4>
+                        <p class="text-sm text-red-700 mt-1">**Riesgo:** La IA puede reforzar estereotipos o discriminar si los datos de entrenamiento no son representativos. **Solución:** Auditar los modelos y utilizar conjuntos de datos diversos y representativos.</p>
+                    </div>
+                     <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-lg">
+                        <h4 class="font-bold text-yellow-800">Privacidad y Seguridad</h4>
+                        <p class="text-sm text-yellow-700 mt-1">**Riesgo:** El uso de datos personales de empleados para la personalización genera preocupaciones de privacidad. **Solución:** Implementar políticas claras de uso de datos, asegurar el anonimato y cumplir con regulaciones como GDPR.</p>
+                    </div>
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg">
+                        <h4 class="font-bold text-blue-800">Calidad del Contenido</h4>
+                        <p class="text-sm text-blue-700 mt-1">**Riesgo:** La IA generativa puede producir contenido inexacto o de baja calidad. **Solución:** Implementar un proceso de revisión humana para curar y validar el contenido generado por IA antes de su publicación.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="gemini" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">8. IA en Acción: Generador de Contenido</h2>
+            <p class="text-gray-600 mb-8">Experimenta directamente con la IA de Gemini para generar un borrador de contenido o resumir un concepto, acelerando la fase de "Desarrollo" del ciclo ADDIE.</p>
+            <div class="card p-6">
+                <div class="flex flex-col md:flex-row md:items-end gap-4">
+                    <div class="flex-grow">
+                        <label for="promptInput" class="block text-sm font-medium text-slate-700 mb-1">Escribe tu idea para el contenido del curso:</label>
+                        <textarea id="promptInput" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[var(--accent-color)] focus:ring-[var(--accent-color)] sm:text-sm p-2" rows="4" placeholder="Ej: un módulo de 500 palabras sobre la importancia de la ciberseguridad para los empleados."></textarea>
+                    </div>
+                    <button id="generateBtn" class="bg-[var(--primary-color)] hover:bg-[var(--accent-color)] text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-300 transform hover:scale-105 whitespace-nowrap flex items-center justify-center">
+                        <span id="btn-text">Generar</span>
+                        <div id="btn-spinner" class="spinner ml-2 hidden"></div>
+                    </button>
+                </div>
+
+                <div id="resultCard" class="bg-gray-50 border border-gray-200 p-6 rounded-lg mt-8 hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Borrador Generado con Gemini</h3>
+                        <button id="readAloudBtn" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg shadow transition duration-300 text-sm flex items-center">
+                            <span id="read-aloud-btn-text">Leer en Voz Alta</span>
+                             <div id="read-aloud-spinner" class="spinner ml-2 hidden"></div>
+                        </button>
+                    </div>
+                    <div id="generatedContent" class="text-sm text-slate-700 leading-relaxed mb-4 prose"></div>
+                    <audio id="audioPlayer" class="w-full mt-4 hidden" controls></audio>
+                </div>
+            </div>
+        </div>
+
+        <div id="script-generator" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">9. Generador de Guiones</h2>
+            <p class="text-gray-600 mb-8">Crea borradores de contenido para diferentes formatos con solo un prompt.</p>
+            <div class="card p-6">
+                <div class="space-y-4">
+                    <div>
+                        <label for="scriptPrompt" class="block text-sm font-medium text-slate-700 mb-1">Tu idea o tema:</label>
+                        <textarea id="scriptPrompt" class="w-full h-24 p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)] transition-shadow" placeholder="Ej: un guion para un video de 3 minutos sobre la importancia del feedback en la gestión de equipos."></textarea>
+                    </div>
+                    <div>
+                        <label for="scriptType" class="block text-sm font-medium text-slate-700 mb-1">Tipo de contenido:</label>
+                        <select id="scriptType" class="w-full p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)] transition-shadow">
+                            <option value="video">Guion de Video</option>
+                            <option value="podcast">Guion de Podcast</option>
+                            <option value="module">Módulo de Curso</option>
+                            <option value="blog">Entrada de Blog</option>
+                        </select>
+                    </div>
+                    <button id="generateScriptBtn" class="w-full py-3 px-6 bg-[var(--primary-color)] text-white font-semibold rounded-lg shadow-md hover:bg-[var(--accent-color)] transition-colors flex items-center justify-center">
+                        <span id="scriptBtnText">Generar Guion</span>
+                        <div id="scriptSpinner" class="spinner ml-2 hidden"></div>
+                    </button>
+                </div>
+                <div id="scriptOutput" class="mt-6 p-4 sm:p-6 bg-slate-50 rounded-lg border border-slate-200 hidden">
+                    <h3 class="text-lg font-bold text-slate-700 mb-2">Borrador Generado</h3>
+                    <div id="generatedScriptText" class="text-slate-700 leading-relaxed prose max-w-none"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="role-playing" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">10. Simulador de Role-Playing</h2>
+            <p class="text-gray-600 mb-8">Practica una conversación difícil con una IA. Ideal para entrenar habilidades blandas.</p>
+            <div class="card p-6">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <label for="scenario" class="text-sm font-medium text-slate-700">Escenario:</label>
+                        <select id="scenario" class="flex-grow p-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]">
+                            <option value="feedback">Dar feedback constructivo a un empleado</option>
+                            <option value="sales">Negociar con un cliente difícil</option>
+                            <option value="coach">Preparar una entrevista de trabajo</option>
+                        </select>
+                        <button id="startScenarioBtn" class="py-2 px-4 bg-[var(--primary-color)] text-white font-semibold rounded-lg shadow-md hover:bg-[var(--accent-color)] transition-colors">Iniciar Simulación</button>
+                    </div>
+
+                    <div id="chatInterface" class="hidden">
+                        <div id="chatDisplay" class="chat-container">
+                            <!-- Messages will appear here -->
+                        </div>
+                        <div class="flex mt-4 space-x-2">
+                            <textarea id="chatInput" class="flex-grow p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)] transition-shadow" placeholder="Escribe tu respuesta..."></textarea>
+                            <button id="sendChatBtn" class="py-3 px-6 bg-[var(--primary-color)] text-white font-semibold rounded-lg shadow-md hover:bg-[var(--accent-color)] transition-colors flex items-center justify-center">
+                                <span id="chatBtnText">Enviar</span>
+                                <div id="chatSpinner" class="spinner ml-2 hidden"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="futuro" class="main-content hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">11. Proyecciones Futuras (2026-2028)</h2>
+            <p class="text-gray-600 mb-8">La función de L&D evolucionará de "creador de cursos" a "arquitecto de experiencias de aprendizaje", colaborando con la IA para diseñar soluciones que impulsen el negocio.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card p-6 text-center">
+                    <div class="text-5xl mb-3" style="color: var(--accent-color);">🌐</div>
+                    <h3 class="text-lg font-bold mb-2">Ecosistemas Inteligentes</h3>
+                    <p class="text-sm text-gray-600">Plataformas abiertas que integran aprendizaje, desempeño y movilidad interna, orquestadas por IA.</p>
+                </div>
+                <div class="card p-6 text-center">
+                     <div class="text-5xl mb-3" style="color: var(--accent-color);">🤖</div>
+                    <h3 class="text-lg font-bold mb-2">Agentes y Coaches Autónomos</h3>
+                    <p class="text-sm text-gray-600">Mentores digitales personalizados que ofrecen guía y apoyo proactivo a cada empleado 24/7.</p>
+                </div>
+                 <div class="card p-6 text-center">
+                    <div class="text-5xl mb-3" style="color: var(--accent-color);">🕶️</div>
+                    <h3 class="text-lg font-bold mb-2">Experiencias Inmersivas</h3>
+                    <p class="text-sm text-gray-600">La IA generará simulaciones en VR/AR para practicar habilidades complejas en entornos seguros y realistas.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const navigationLinks = document.querySelectorAll('#navigation a');
+    const contentSections = document.querySelectorAll('.main-content');
+    
+    function showContent(hash) {
+        contentSections.forEach(section => {
+            if ('#' + section.id === hash) {
+                section.classList.remove('hidden');
+            } else {
+                section.classList.add('hidden');
+            }
+        });
+
+        navigationLinks.forEach(link => {
+            if (link.getAttribute('href') === hash) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+
+    navigationLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            window.location.hash = targetId;
+        });
+    });
+
+    window.addEventListener('hashchange', () => {
+        const hash = window.location.hash || '#introduccion';
+        showContent(hash);
+    });
+
+    const initialHash = window.location.hash || '#introduccion';
+    showContent(initialHash);
+    
+    document.querySelectorAll('.copy-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const promptText = button.nextElementSibling.innerText;
+            document.execCommand('copy');
+            navigator.clipboard.writeText(promptText).then(() => {
+                button.textContent = '¡Copiado!';
+                setTimeout(() => {
+                    button.textContent = 'Copiar';
+                }, 2000);
+            });
+        });
+    });
+
+    const commonChartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    font: { family: "'Open Sans', sans-serif", size: 12 },
+                    color: '#5A6D80'
+                }
+            },
+            tooltip: {
+                enabled: true,
+                backgroundColor: 'var(--primary-color)',
+                titleFont: { family: "'Poppins', sans-serif", weight: 'bold' },
+                bodyFont: { family: "'Open Sans', sans-serif" },
+                callbacks: {
+                    title: function(tooltipItems) {
+                        const item = tooltipItems[0];
+                        let label = item.chart.data.labels[item.dataIndex];
+                        if (Array.isArray(label)) { return label.join(' '); }
+                        return label;
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: '#e2e8f0' },
+                ticks: { font: { family: "'Open Sans', sans-serif" }, color: '#5A6D80' }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { font: { family: "'Open Sans', sans-serif" }, color: '#5A6D80' }
+            }
+        }
+    };
+
+    new Chart(document.getElementById('trendsChart'), {
+        type: 'line',
+        data: {
+            labels: ['2025', '2026', '2027', '2028'],
+            datasets: [{
+                label: 'IA Generativa', data: [40, 65, 85, 95],
+                borderColor: 'var(--primary-color)', backgroundColor: 'rgba(30, 61, 88, 0.1)',
+                fill: true, tension: 0.4
+            }, {
+                label: 'Ecosistemas Inteligentes', data: [30, 50, 70, 90],
+                borderColor: 'var(--accent-color)', backgroundColor: 'rgba(255, 111, 97, 0.1)',
+                fill: true, tension: 0.4
+            }]
+        },
+        options: { ...commonChartOptions, scales: { y: { ...commonChartOptions.scales.y, max: 100, ticks: { ...commonChartOptions.scales.y.ticks, callback: value => value + '%' } } } }
+    });
+
+    new Chart(document.getElementById('benefitsRisksChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Personalización', 'Eficiencia', 'Escalabilidad', 'Costo', 'Sesgos', 'Privacidad'],
+            datasets: [{
+                label: 'Impacto', data: [90, 85, 80, -60, -75, -70],
+                backgroundColor: (c) => c.raw > 0 ? 'rgba(40, 167, 69, 0.7)' : 'rgba(220, 53, 69, 0.7)'
+            }]
+        },
+        options: { ...commonChartOptions, indexAxis: 'y', plugins: { ...commonChartOptions.plugins, legend: { display: false } } }
+    });
+    
+    new Chart(document.getElementById('learningPathsChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Completados', 'En Progreso', 'No Iniciados'],
+            datasets: [{ data: [75, 95, 20], backgroundColor: ['#28a745', '#ffc107', '#dc3545'], borderWidth: 4, borderColor: '#fff' }]
+        },
+        options: { ...commonChartOptions, cutout: '60%', scales: { y: { display: false }, x: { display: false } } }
+    });
+    
+    new Chart(document.getElementById('onboardingEffectivenessChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+            datasets: [{ label: '% Productividad (Mes 3)', data: [55, 70, 85, 100], backgroundColor: 'var(--accent-color)', borderRadius: 4 }]
+        },
+        options: { ...commonChartOptions, plugins: { ...commonChartOptions.plugins, legend: { display: false } }, scales: { y: { ...commonChartOptions.scales.y, max: 110, ticks: { ...commonChartOptions.scales.y.ticks, callback: value => value + '%' } } } }
+    });
+
+    new Chart(document.getElementById('skillGapChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Habilidades blandas', 'Análisis de datos', 'Liderazgo', 'Ciberseguridad'],
+            datasets: [{
+                label: 'Brecha de Habilidades (%)',
+                data: [45, 30, 25, 15],
+                backgroundColor: '#dc3545',
+                borderRadius: 4
+            }]
+        },
+        options: { ...commonChartOptions, indexAxis: 'y', plugins: { ...commonChartOptions.plugins, legend: { display: false } } }
+    });
+
+    // Main Content Generator Logic
+    const promptInput = document.getElementById('promptInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const resultCard = document.getElementById('resultCard');
+    const generatedContentDiv = document.getElementById('generatedContent');
+    const readAloudBtn = document.getElementById('readAloudBtn');
+    const readAloudBtnText = document.getElementById('read-aloud-btn-btn-text');
+    const readAloudSpinner = document.getElementById('read-aloud-spinner');
+    const audioPlayer = document.getElementById('audioPlayer');
+
+    // General function to handle API calls
+    const callGeminiAPI = async (systemPrompt, userPrompt, chatHistory = null) => {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        
+        const contents = chatHistory ? chatHistory : [{ parts: [{ text: userPrompt }] }];
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: contents,
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                })
+            });
+            const result = await response.json();
+            return result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        } catch (error) {
+            console.error("Error calling Gemini API:", error);
+            return "Lo siento, hubo un error de conexión. Por favor, inténtalo de nuevo.";
+        }
+    };
+    
+    generateBtn.addEventListener('click', async () => {
+        const userPrompt = promptInput.value;
+        if (userPrompt.trim() === '') return;
+
+        btnText.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+        generateBtn.disabled = true;
+        resultCard.classList.add('hidden');
+        generatedContentDiv.innerHTML = '';
+        audioPlayer.classList.add('hidden');
+        
+        const systemPrompt = "Actúa como un experto en diseño instruccional y consultor de L&D. Tu tarea es generar contenido educativo conciso, claro y accionable, estructurado para un módulo de formación. Usa un tono profesional y directo. Formatea tu respuesta usando Markdown básico (negritas, listas).";
+        const generatedText = await callGeminiAPI(systemPrompt, userPrompt);
+        
+        if (generatedText) {
+            let htmlContent = generatedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+            generatedContentDiv.innerHTML = htmlContent;
+            resultCard.classList.remove('hidden');
+        } else {
+            generatedContentDiv.textContent = 'Hubo un error al generar el contenido. Por favor, inténtalo de nuevo.';
+            resultCard.classList.remove('hidden');
+        }
+
+        btnText.classList.remove('hidden');
+        btnSpinner.classList.add('hidden');
+        generateBtn.disabled = false;
+    });
+
+    readAloudBtn.addEventListener('click', async () => {
+        const textToRead = generatedContentDiv.textContent;
+        if (textToRead.trim() === '') return;
+        
+        readAloudBtnText.textContent = 'Generando...';
+        readAloudSpinner.classList.remove('hidden');
+        readAloudBtn.disabled = true;
+
+        const pcmToWav = (pcm, sampleRate) => {
+            const buffer = new ArrayBuffer(44 + pcm.length * 2);
+            const view = new DataView(buffer);
+            const write = (offset, str) => str.split('').forEach((c, i) => view.setUint8(offset + i, c.charCodeAt(0)));
+            write(0, 'RIFF');
+            view.setUint32(4, 36 + pcm.length * 2, true);
+            write(8, 'WAVE');
+            write(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            write(36, 'data');
+            view.setUint32(40, pcm.length * 2, true);
+            pcm.forEach((sample, i) => view.setInt16(44 + i * 2, sample, true));
+            return new Blob([view], { type: 'audio/wav' });
+        };
+        const base64ToArrayBuffer = (b64) => {
+            const str = atob(b64);
+            const bytes = new Uint8Array(str.length);
+            for (let i = 0; i < str.length; i++) { bytes[i] = str.charCodeAt(i); }
+            return bytes.buffer;
+        };
+
+        try {
+            const payload = {
+                contents: [{ parts: [{ text: `Say clearly and professionally: ${textToRead}` }] }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Sadaltager" } } }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType;
+
+            if (audioData && mimeType?.startsWith("audio/")) {
+                const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)[1], 10);
+                const pcmData = base64ToArrayBuffer(audioData);
+                const pcm16 = new Int16Array(pcmData);
+                const wavBlob = pcmToWav(pcm16, sampleRate);
+                audioPlayer.src = URL.createObjectURL(wavBlob);
+                audioPlayer.classList.remove('hidden');
+                audioPlayer.play();
+            } else {
+                console.error("No se encontraron datos de audio en la respuesta.");
+            }
+        } catch (error) {
+            console.error("Error al generar el audio:", error);
+        } finally {
+            readAloudBtnText.textContent = 'Leer en Voz Alta';
+            readAloudSpinner.classList.add('hidden');
+            readAloudBtn.disabled = false;
+        }
+    });
+
+    // --- Script Generator Logic ---
+    const scriptPromptEl = document.getElementById('scriptPrompt');
+    const scriptTypeEl = document.getElementById('scriptType');
+    const generateScriptBtn = document.getElementById('generateScriptBtn');
+    const scriptBtnText = document.getElementById('scriptBtnText');
+    const scriptSpinner = document.getElementById('scriptSpinner');
+    const scriptOutputEl = document.getElementById('scriptOutput');
+    const generatedScriptTextEl = document.getElementById('generatedScriptText');
+
+    generateScriptBtn.addEventListener('click', async () => {
+        const userPrompt = scriptPromptEl.value;
+        const scriptType = scriptTypeEl.value;
+        if (!userPrompt) return;
+
+        scriptBtnText.textContent = 'Generando...';
+        scriptSpinner.classList.remove('hidden');
+        generateScriptBtn.disabled = true;
+        scriptOutputEl.classList.add('hidden');
+
+        let systemPrompt = "Actúa como un diseñador instruccional experto. Crea un borrador de contenido. Usa un tono profesional y claro. Formatea tu respuesta con un título, subtítulos y párrafos. Usa etiquetas HTML como <h2> y <p> para la estructura.";
+
+        switch(scriptType) {
+            case 'video':
+                systemPrompt += " El contenido debe ser un guion para un video, incluyendo sugerencias visuales y un llamado a la acción al final.";
+                break;
+            case 'podcast':
+                systemPrompt += " El contenido debe ser un guion para un podcast, con segmentos y transiciones claras, y un tono conversacional.";
+                break;
+            case 'module':
+                systemPrompt += " El contenido debe ser un módulo de curso, con objetivos de aprendizaje, contenido estructurado y una breve evaluación al final.";
+                break;
+            case 'blog':
+                systemPrompt += " El contenido debe ser una entrada de blog, con un título atractivo, introducción, cuerpo con subtítulos y una conclusión.";
+                break;
+        }
+        
+        const generatedText = await callGeminiAPI(systemPrompt, userPrompt);
+        
+        if (generatedText) {
+            generatedScriptTextEl.innerHTML = generatedText.replace(/\n/g, '<br>');
+            scriptOutputEl.classList.remove('hidden');
+        } else {
+            generatedScriptTextEl.innerHTML = "<p>Hubo un error al generar el contenido. Por favor, inténtalo de nuevo.</p>";
+            scriptOutputEl.classList.remove('hidden');
+        }
+
+        scriptBtnText.textContent = 'Generar Guion';
+        scriptSpinner.classList.add('hidden');
+        generateScriptBtn.disabled = false;
+    });
+
+    // --- Role-Playing Simulator Logic ---
+    const scenarioEl = document.getElementById('scenario');
+    const startScenarioBtn = document.getElementById('startScenarioBtn');
+    const chatInterfaceEl = document.getElementById('chatInterface');
+    const chatDisplayEl = document.getElementById('chatDisplay');
+    const chatInputEl = document.getElementById('chatInput');
+    const sendChatBtn = document.getElementById('sendChatBtn');
+    const chatBtnText = document.getElementById('chatBtnText');
+    const chatSpinner = document.getElementById('chatSpinner');
+
+    let chatHistory = [];
+
+    const getScenarioPrompt = (scenario) => {
+        switch(scenario) {
+            case 'feedback':
+                return "Simula ser un empleado llamado Juan que recibe feedback de desempeño. Reacciona de forma defensiva y un poco desanimada. No respondas directamente a la conversación, actúa en el rol. Tu objetivo es obligar al usuario a usar sus habilidades de comunicación asertiva.";
+            case 'sales':
+                return "Simula ser un cliente potencial llamado Sra. Ramírez. Eres escéptica, tienes un presupuesto limitado y te preocupa la seguridad del producto. Responde de forma breve y concisa, planteando objeciones, pero siempre de forma creíble para un role-playing. No te salgas del rol.";
+            case 'coach':
+                return "Simula ser un coach de carrera. Tu rol es guiar al usuario a través de una entrevista de trabajo. Inicia la conversación con 'Hola, estoy listo para nuestra práctica. ¿Estás listo para comenzar con la primera pregunta?'. Luego, haz preguntas de entrevista comunes. Ofrece feedback constructivo al final de cada respuesta del usuario, centrándote en la claridad y el impacto de sus respuestas.";
+        }
+    };
+    
+    const addMessageToChat = (text, sender) => {
+        const messageEl = document.createElement('div');
+        messageEl.textContent = text;
+        messageEl.classList.add('message');
+        if (sender === 'user') {
+            messageEl.classList.add('user-message');
+        } else {
+            messageEl.classList.add('ai-message');
+        }
+        chatDisplayEl.prepend(messageEl);
+    };
+
+    const startSimulation = () => {
+        chatHistory = [];
+        chatDisplayEl.innerHTML = '';
+        chatInterfaceEl.classList.remove('hidden');
+        const scenario = scenarioEl.value;
+        const initialPrompt = "Simulación iniciada. ¿Cuál es tu primera frase para comenzar?";
+        if (scenario === 'coach') {
+            addMessageToChat("Hola, estoy listo para nuestra práctica. ¿Estás listo para comenzar con la primera pregunta?", "ai");
+        } else {
+            addMessageToChat(initialPrompt, "ai");
+        }
+        chatInputEl.value = '';
+    };
+
+    startScenarioBtn.addEventListener('click', startSimulation);
+
+    sendChatBtn.addEventListener('click', async () => {
+        const userInput = chatInputEl.value;
+        if (!userInput) return;
+
+        addMessageToChat(userInput, 'user');
+        chatInputEl.value = '';
+        chatBtnText.textContent = 'Enviando...';
+        chatSpinner.classList.remove('hidden');
+        sendChatBtn.disabled = true;
+        
+        // Build the chat history for the API call
+        const newChatHistory = chatHistory.concat([{ role: "user", parts: [{ text: userInput }] }]);
+        const systemPrompt = getScenarioPrompt(scenarioEl.value);
+
+        const aiResponse = await callGeminiAPI(systemPrompt, null, newChatHistory);
+
+        addMessageToChat(aiResponse, 'ai');
+        chatHistory = newChatHistory.concat([{ role: "model", parts: [{ text: aiResponse }] }]);
+
+        chatBtnText.textContent = 'Enviar';
+        chatSpinner.classList.add('hidden');
+        sendChatBtn.disabled = false;
+    });
+});
+</script>
+</body>
+</html>
